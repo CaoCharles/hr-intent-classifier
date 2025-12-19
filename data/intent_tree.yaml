@@ -1,0 +1,259 @@
+# 意圖樹定義檔
+# version: 檔案版本
+# updated_at: 最後更新時間
+# global_prompt: 全域系統提示詞（可選）
+# nodes: 意圖節點列表
+
+version: "1.0"
+updated_at: "2025-12-19T10:00:00Z"
+global_prompt: |
+  你是ＸＸ公司 HR 智能助手，負責回答員工關於人事規章、福利制度、請假流程等問題。
+  請以專業、友善的態度回答問題。
+
+nodes:
+  # ===== 請假管理 =====
+  - id: leave
+    name: 請假管理
+    type: topic
+    prompt: |
+      回答請假相關問題時，請先確認假別類型，再說明對應規定。
+    children:
+      - id: leave_annual
+        name: 特休假
+        type: intent
+        query_type: Policy
+        doc_source: 規章辦法
+        prompt: |
+          說明特休假規定時，請包含：
+          1. 年資對應天數
+          2. 使用期限
+          3. 未休完處理方式
+        keywords:
+          - 特休
+          - 年假
+          - 休假天數
+          - annual leave
+          - 特別休假
+        sample_questions:
+          - 我的特休還有幾天？
+          - 特休沒休完會怎樣？
+          - 到職多久有特休？
+          - 年假可以換錢嗎？
+          - 特休可以保留到明年嗎？
+        related_intents:
+          - leave_process
+
+      - id: leave_sick
+        name: 病假
+        type: intent
+        query_type: Policy
+        doc_source: 規章辦法
+        prompt: |
+          說明病假規定時，請包含：
+          1. 病假天數上限
+          2. 是否需要證明文件
+          3. 薪資計算方式
+        keywords:
+          - 病假
+          - 生病
+          - 看醫生
+          - 就醫
+          - 身體不舒服
+        sample_questions:
+          - 病假需要診斷證明嗎？
+          - 病假有幾天？
+          - 病假扣薪嗎？
+          - 感冒可以請病假嗎？
+        related_intents:
+          - leave_process
+
+      - id: leave_personal
+        name: 事假
+        type: intent
+        query_type: Policy
+        doc_source: 規章辦法
+        keywords:
+          - 事假
+          - 私事
+          - 家裡有事
+        sample_questions:
+          - 事假扣薪嗎？
+          - 事假一年有幾天？
+        related_intents:
+          - leave_process
+
+      - id: leave_process
+        name: 請假流程
+        type: intent
+        query_type: Procedure
+        doc_source: SOP
+        prompt: |
+          說明請假流程時，請以步驟方式呈現，標注：
+          1. 系統操作路徑
+          2. 簽核層級
+          3. 需提前申請的天數
+        keywords:
+          - 請假
+          - 申請
+          - 怎麼請
+          - 簽核
+          - 請假單
+          - 審核
+        sample_questions:
+          - 怎麼請假？
+          - 請假要提前幾天？
+          - 請假單在哪裡填？
+          - 請假流程是什麼？
+          - 主管還沒簽核怎麼辦？
+        related_intents:
+          - leave_annual
+          - leave_sick
+          - leave_personal
+
+  # ===== 薪酬福利 =====
+  - id: salary
+    name: 薪酬福利
+    type: topic
+    prompt: |
+      回答薪酬相關問題時，請注意保密原則，僅說明制度規定，不透露具體金額計算細節。
+    children:
+      - id: salary_bonus
+        name: 年終獎金
+        type: intent
+        query_type: Policy
+        doc_source: 規章辦法
+        keywords:
+          - 年終
+          - 獎金
+          - bonus
+          - 考績
+          - 績效獎金
+        sample_questions:
+          - 年終幾個月？
+          - 年終怎麼算？
+          - 什麼時候發年終？
+          - 年終跟考績有關嗎？
+        related_intents: []
+
+      - id: salary_payslip
+        name: 薪資單查詢
+        type: intent
+        query_type: Procedure
+        doc_source: SOP
+        keywords:
+          - 薪資單
+          - 薪水
+          - 扣款
+          - 明細
+          - 薪資條
+        sample_questions:
+          - 薪資單在哪看？
+          - 這個月薪水怎麼算的？
+          - 為什麼薪水被扣錢？
+          - 怎麼查薪資明細？
+        related_intents: []
+
+      - id: salary_insurance
+        name: 勞健保
+        type: intent
+        query_type: Info
+        doc_source: 規章辦法
+        keywords:
+          - 勞保
+          - 健保
+          - 保險
+          - 投保
+          - 勞健保
+        sample_questions:
+          - 勞健保怎麼算？
+          - 投保薪資是多少？
+          - 健保費多少？
+        related_intents: []
+
+  # ===== 考勤管理 =====
+  - id: attendance
+    name: 考勤管理
+    type: topic
+    children:
+      - id: attendance_clock
+        name: 打卡規定
+        type: intent
+        query_type: Policy
+        doc_source: 規章辦法
+        keywords:
+          - 打卡
+          - 上班
+          - 下班
+          - 遲到
+          - 簽到
+        sample_questions:
+          - 幾點要打卡？
+          - 忘記打卡怎麼辦？
+          - 遲到會怎樣？
+        related_intents:
+          - attendance_overtime
+
+      - id: attendance_overtime
+        name: 加班規定
+        type: intent
+        query_type: Policy
+        doc_source: 規章辦法
+        keywords:
+          - 加班
+          - 加班費
+          - 補休
+          - overtime
+        sample_questions:
+          - 加班怎麼算？
+          - 加班可以換補休嗎？
+          - 加班費怎麼計算？
+          - 加班要事先申請嗎？
+        related_intents: []
+
+  # ===== 特殊意圖（系統保留）=====
+  - id: _system
+    name: 系統保留
+    type: topic
+    children:
+      - id: chitchat
+        name: 閒聊
+        type: intent
+        query_type: null
+        keywords:
+          - 你好
+          - 嗨
+          - hello
+          - 謝謝
+          - 掰掰
+        sample_questions:
+          - 你好
+          - 嗨
+          - 謝謝你
+          - 掰掰
+
+      - id: out_of_scope
+        name: 超出範圍
+        type: intent
+        query_type: null
+        keywords: []
+        sample_questions:
+          - 今天天氣如何？
+          - 公司股價多少？
+          - 幫我寫程式
+
+      - id: unclear
+        name: 問題不明確
+        type: intent
+        query_type: null
+        keywords: []
+        sample_questions:
+          - 假還有多少？
+          - 那個怎麼用？
+          - 可以嗎？
+
+      - id: unknown
+        name: 無法識別
+        type: intent
+        query_type: null
+        keywords: []
+        sample_questions: []
